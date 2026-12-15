@@ -114,8 +114,10 @@ export function Interview({ settings, questions, onFinish, onLeave }: { settings
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ questionId: item.questionId, followUp: item.followUp, answer: text, allowFollowUp: settings.followUps && !item.followUp }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Grading failed");
+      const raw = await res.text();
+      let data: (GradeResponse & { error?: string }) | null = null;
+      try { data = JSON.parse(raw); } catch { /* the host returned a plain-text error, e.g. a timeout */ }
+      if (!res.ok || !data) throw new Error(data?.error || (res.status === 504 || !data ? "Grading took too long. Press Retry grading." : "Grading failed"));
       grade = data;
     } catch (e) {
       record.error = (e as Error).message;
