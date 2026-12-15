@@ -1,5 +1,7 @@
 # mock/room — AI mock interviewer
 
+**Live demo: [mockroom-five.vercel.app](https://mockroom-five.vercel.app)** · use Chrome or Edge for voice answers
+
 Practise technical (DBMS, OS, Computer Networks, OOP) and HR interviews out loud. The interviewer reads each question aloud, listens to your spoken answer, asks a follow-up on what you missed, and grades every answer against the facts a correct answer must contain.
 
 ## How grading stays precise
