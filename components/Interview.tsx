@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnswerRecord, GradeResponse, PublicQuestion, Settings } from "@/lib/types";
 import { countFillers, paceVerdict, wordsPerMinute } from "@/lib/metrics";
 import { speak, stopSpeaking, useRecognition, useSpeechSupport } from "./useSpeech";
+import { useEyeContact } from "./useEyeContact";
 
 type Item = { questionId: string; asked: string; topic: string; followUp: { question: string; targets: string[] } | null; parent: number | null };
 type Phase = "asking" | "ready" | "listening" | "review" | "grading";
@@ -18,9 +19,10 @@ export function Interview({ settings, questions, onFinish, onLeave }: { settings
   const [typed, setTyped] = useState(false);
   const [gradeError, setGradeError] = useState<string | null>(null);
   const [clock, setClock] = useState(0);
-  const [camOn, setCamOn] = useState(false);
+  const [camOn, setCamOn] = useState(settings.camera);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const eye = useEyeContact(videoRef, camOn, phase === "listening" && !typed);
 
   const item = queue[idx];
   const mainNumber = queue.slice(0, idx + 1).filter((q) => q.parent === null).length;
@@ -30,6 +32,7 @@ export function Interview({ settings, questions, onFinish, onLeave }: { settings
   useEffect(() => {
     if (!item) return;
     rec.reset();
+    eye.reset();
     setTyped(!support.stt && support.checked);
     setGradeError(null);
     setClock(0);
@@ -85,6 +88,7 @@ export function Interview({ settings, questions, onFinish, onLeave }: { settings
     const text = retry ? retry.answer : rec.finalText.trim();
     const mode: "voice" | "typed" = retry ? retry.mode : typed ? "typed" : "voice";
     const speakingSec = retry ? retry.speakingSec : mode === "voice" ? Math.round(rec.speakingSeconds()) : null;
+    const ec = retry ? { pct: retry.eyeContact, samples: retry.eyeSamples } : eye.take();
     const record: AnswerRecord = {
       questionId: item.questionId,
       asked: item.asked,
@@ -96,6 +100,8 @@ export function Interview({ settings, questions, onFinish, onLeave }: { settings
       speakingSec,
       fillers: countFillers(text),
       wpm: mode === "voice" ? wordsPerMinute(text, speakingSec) : null,
+      eyeContact: mode === "voice" ? ec.pct : null,
+      eyeSamples: ec.samples,
       grade: null,
       error: null,
     };
@@ -130,7 +136,7 @@ export function Interview({ settings, questions, onFinish, onLeave }: { settings
     }
     if (idx + 1 < nextQueue.length) setIdx(idx + 1);
     else onFinish(nextAnswers);
-  }, [item, rec, typed, settings.followUps, answers, queue, idx, onFinish]);
+  }, [item, rec, eye, typed, settings.followUps, answers, queue, idx, onFinish]);
 
   const skipAfterError = () => {
     if (idx + 1 < queue.length) setIdx(idx + 1);
@@ -251,14 +257,21 @@ export function Interview({ settings, questions, onFinish, onLeave }: { settings
             <button type="button" onClick={() => setCamOn((c) => !c)} className="absolute left-3 top-3 text-xs font-semibold bg-ink/80 text-paper px-3 py-1.5 rounded-full min-h-8">
               {camOn ? "Camera off" : "Camera on"}
             </button>
+            {camOn && eye.status === "ready" && eye.lookingNow !== null && (
+              <span className={`absolute left-3 bottom-3 text-xs font-semibold px-3 py-1.5 rounded-full ${eye.lookingNow ? "bg-sage text-sage-deep" : "bg-peach text-peach-deep"}`}>
+                {eye.lookingNow ? "Looking at camera" : "Look at the camera"}
+              </span>
+            )}
+            {camOn && eye.status === "loading" && <span className="absolute left-3 bottom-3 text-xs font-semibold px-3 py-1.5 rounded-full bg-paper/90">Loading eye tracking…</span>}
             {phase === "listening" && (
               <span className="absolute right-3 bottom-3 font-display text-[22px] font-bold tabular-nums bg-paper/85 px-2 rounded-lg">{mm}:{ss}</span>
             )}
           </div>
           <Stat k="Filler words" v={String(live.total)} tone={live.total > 3 ? "text-peach-deep" : "text-ink"} />
           <Stat k="Pace" v={liveWpm ? `${liveWpm} wpm` : "–"} tone={paceVerdict(liveWpm) === "good" ? "text-sage-deep" : "text-ink"} />
+          <Stat k="Eye contact" v={!camOn ? "camera off" : eye.status === "error" ? "unavailable" : eye.livePct != null ? `${eye.livePct}%` : "–"} tone={eye.livePct != null && eye.livePct >= 70 ? "text-sage-deep" : "text-ink"} />
           <Stat k="Answered" v={`${answers.filter((a) => a.grade && !a.isFollowUp).length} / ${mainTotal}`} tone="text-ink" />
-          <p className="text-xs text-mute leading-relaxed px-1">Camera preview stays on your device. Your answer text is sent to the grader; audio and video are not.</p>
+          <p className="text-xs text-mute leading-relaxed px-1">Eye tracking runs in your browser and video never leaves your device. Only your answer text is sent to the grader.</p>
         </aside>
       </div>
     </section>

@@ -22,6 +22,10 @@ export function totals(answers: AnswerRecord[]) {
   }
   const topFiller = Object.entries(byWord).sort((x, y) => y[1] - x[1])[0] ?? null;
   const avgWpm = secs >= 5 ? Math.round((words / secs) * 60) : null;
+  let eyeW = 0;
+  let eyeN = 0;
+  for (const a of answers) if (a.eyeContact != null && a.eyeSamples) { eyeW += a.eyeContact * a.eyeSamples; eyeN += a.eyeSamples; }
+  const eyeContact = eyeN ? Math.round(eyeW / eyeN) : null;
   const errors = answers.reduce((s, a) => s + (a.grade?.errors.length ?? 0), 0);
-  return { fillers, topFiller, avgWpm, errors };
+  return { fillers, topFiller, avgWpm, errors, eyeContact };
 }

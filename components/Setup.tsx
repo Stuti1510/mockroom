@@ -80,6 +80,10 @@ export function Setup({ settings, onChange, onBegin, error }: { settings: Settin
               <input type="checkbox" checked={settings.speakQuestions} onChange={(e) => set({ speakQuestions: e.target.checked })} className="w-5 h-5 accent-[#5b4fa0]" />
               <span className="text-sm font-semibold">Read questions aloud</span>
             </label>
+            <label className="flex items-center gap-3 min-h-8">
+              <input type="checkbox" checked={settings.camera} onChange={(e) => set({ camera: e.target.checked })} className="w-5 h-5 accent-[#5b4fa0]" />
+              <span className="text-sm font-semibold">Track eye contact (camera stays on your device)</span>
+            </label>
           </div>
         </div>
 

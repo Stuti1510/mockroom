@@ -11,6 +11,7 @@ export type Settings = {
   followUps: boolean;
   speakQuestions: boolean;
   lang: "en-IN" | "en-US" | "en-GB";
+  camera: boolean;
 };
 
 export type PublicQuestion = { id: string; text: string; topic: string };
@@ -37,6 +38,8 @@ export type AnswerRecord = {
   speakingSec: number | null;
   fillers: { total: number; byWord: Record<string, number> };
   wpm: number | null;
+  eyeContact: number | null; // % of answer time looking at the camera
+  eyeSamples: number;
   grade: GradeResponse | null;
   error: string | null;
 };

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { countFillers, wordsPerMinute, paceVerdict } from "@/lib/metrics";
 import { evidenceFound, scoreAnswer } from "@/lib/scoring";
 import { QUESTIONS, getQuestion, pickQuestions } from "@/lib/questions";
+import { headAngles, isLookingAtCamera, eyeContactPct } from "@/lib/gaze";
 
 describe("fillers", () => {
   it("counts pause words but not real uses of 'like'", () => {
@@ -92,5 +93,26 @@ describe("question bank", () => {
   it("picks the requested number without repeats", () => {
     const qs = pickQuestions("technical", "Mixed", 5);
     expect(new Set(qs.map((q) => q.id)).size).toBe(5);
+  });
+});
+
+describe("gaze", () => {
+  const rotY = (deg: number) => {
+    const r = (deg * Math.PI) / 180;
+    // column-major 4x4 rotation about Y
+    return [Math.cos(r), 0, -Math.sin(r), 0, 0, 1, 0, 0, Math.sin(r), 0, Math.cos(r), 0, 0, 0, 0, 1];
+  };
+  it("reads head yaw from the matrix", () => {
+    expect(Math.round(headAngles(rotY(30)).yaw)).toBe(30);
+    expect(Math.round(headAngles(rotY(0)).yaw)).toBe(0);
+  });
+  it("counts facing the camera and rejects turned heads or eyes looking away", () => {
+    expect(isLookingAtCamera(headAngles(rotY(5)), {})).toBe(true);
+    expect(isLookingAtCamera(headAngles(rotY(35)), {})).toBe(false);
+    expect(isLookingAtCamera(headAngles(rotY(0)), { eyeLookDownLeft: 0.8, eyeLookDownRight: 0.8 })).toBe(false);
+  });
+  it("needs enough samples", () => {
+    expect(eyeContactPct({ samples: 5, looking: 5, noFace: 0 })).toBeNull();
+    expect(eyeContactPct({ samples: 20, looking: 15, noFace: 2 })).toBe(75);
   });
 });

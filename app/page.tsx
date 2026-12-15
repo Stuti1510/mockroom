@@ -7,7 +7,7 @@ import { Interview } from "@/components/Interview";
 import { Report } from "@/components/Report";
 import { SCREEN_ORDER, type AnswerRecord, type PublicQuestion, type Screen, type Session, type Settings } from "@/lib/types";
 
-const DEFAULT_SETTINGS: Settings = { round: "technical", topic: "DBMS", count: 3, followUps: true, speakQuestions: true, lang: "en-IN" };
+const DEFAULT_SETTINGS: Settings = { round: "technical", topic: "DBMS", count: 3, followUps: true, speakQuestions: true, lang: "en-IN", camera: true };
 const HISTORY_KEY = "mockroom.history.v1";
 
 const FX: Record<Screen, string> = { home: "", setup: "", interview: "fx fxC", analysing: "fx fxD", report: "fx fxH" };

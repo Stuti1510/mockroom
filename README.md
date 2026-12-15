@@ -13,6 +13,18 @@ Every question in `lib/questions.ts` has **reference key points** (weighted 1 or
 
 Key points and model answers never reach the browser before you answer.
 
+### Measuring the grader
+
+`scripts/eval-grader.mts` holds 20 answers with known correct grades: strong, partial, confidently wrong, off-topic and a prompt-injection attempt. It checks the score band, which key points were credited, and whether errors were flagged:
+
+```bash
+npm run eval -- https://your-app.vercel.app
+```
+
+## Eye contact
+
+With the camera on, MediaPipe Face Landmarker runs in the browser 5 times a second while you answer. A frame counts as eye contact when your head is within 20° left/right and 18° up/down of the camera and your eyes aren't turned away (`lib/gaze.ts`). Video never leaves your device.
+
 ## Stack
 
 Next.js (App Router) · TypeScript · Tailwind CSS · Gemini API · Web Speech API (speech-to-text and text-to-speech in the browser) · Vitest
@@ -41,5 +53,4 @@ npm run build
 ## Roadmap
 
 - Resume-based questions (PDF upload)
-- Eye-contact tracking with MediaPipe Face Landmarker, in the browser
 - Accounts and saved history in Postgres (currently saved in your browser)

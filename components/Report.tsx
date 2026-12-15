@@ -54,6 +54,7 @@ export function Report({ session, onAgain, onSetup }: { session: Session; onAgai
         <div className="r3 grid gap-4 grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
           <Tile bg="bg-peach" k="Filler words" v={String(t.fillers)} note={t.topFiller ? `most used: "${t.topFiller[0]}" × ${t.topFiller[1]}` : "none detected"} />
           <Tile bg="bg-lav" k="Speaking pace" v={t.avgWpm ? `${t.avgWpm}` : "–"} note={t.avgWpm ? `words per minute · ${pace === "good" ? "comfortable (110–170)" : pace === "fast" ? "too fast, slow down" : "a little slow"}` : "only measured for spoken answers"} />
+          <Tile bg="bg-sky" k="Eye contact" v={t.eyeContact != null ? `${t.eyeContact}%` : "–"} note={t.eyeContact == null ? "turn the camera on to measure" : t.eyeContact >= 70 ? "good, keep it up" : "look at the camera more"} />
           <Tile bg="bg-sage" k="Technical errors" v={String(t.errors)} note={t.errors ? "corrections below" : "no wrong statements found"} />
         </div>
 
@@ -110,7 +111,7 @@ function AnswerCard({ n, a, followUps }: { n: number; a: AnswerRecord; followUps
           <Block title="What you said">
             <p className="text-[15px] leading-relaxed text-[#3f3b35] whitespace-pre-wrap">{a.answer || "(no answer)"}</p>
             <p className="text-xs text-mute mt-2">
-              {a.mode === "voice" ? `Spoken · ${a.speakingSec ?? 0}s${a.wpm ? ` · ${a.wpm} wpm` : ""}` : "Typed"} · {a.fillers.total} filler word{a.fillers.total === 1 ? "" : "s"}
+              {a.mode === "voice" ? `Spoken · ${a.speakingSec ?? 0}s${a.wpm ? ` · ${a.wpm} wpm` : ""}` : "Typed"} · {a.fillers.total} filler word{a.fillers.total === 1 ? "" : "s"}{a.eyeContact != null ? ` · ${a.eyeContact}% eye contact` : ""}
             </p>
           </Block>
           {a.error && <p className="bg-peach rounded-xl p-3 text-sm">This answer wasn't graded: {a.error}</p>}
