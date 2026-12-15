@@ -32,7 +32,10 @@ export async function generateJson<T>(opts: { system: string; prompt: string; sc
   let lastErr: unknown = null;
   let busy = false;
 
-  for (const model of models()) {
+  const list = models();
+  for (const [mi, model] of list.entries()) {
+    // Give the main model 15s; if it's that slow it's usually overloaded, so move on.
+    const perCall = mi < list.length - 1 ? 15_000 : 35_000;
     const url = `${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     for (let attempt = 0; attempt < 2; attempt++) {
       const left = TOTAL_BUDGET_MS - (Date.now() - started);
@@ -47,7 +50,7 @@ export async function generateJson<T>(opts: { system: string; prompt: string; sc
             contents: [{ role: "user", parts: [{ text: opts.prompt + extra }] }],
             generationConfig: { temperature: 0, responseMimeType: "application/json", maxOutputTokens: 4096 },
           }),
-          signal: AbortSignal.timeout(Math.min(left, 35_000)),
+          signal: AbortSignal.timeout(Math.min(left, perCall)),
         });
         if (res.status === 429 || res.status === 503 || res.status >= 500) {
           busy = true;
