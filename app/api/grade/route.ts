@@ -7,7 +7,7 @@ import { scoreAnswer } from "@/lib/scoring";
 import { rateLimit } from "@/lib/ratelimit";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
